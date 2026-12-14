@@ -1,0 +1,10 @@
+{
+	"name": "LS_ADLS_Learning",
+	"properties": {
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://caresyncprojectlearning.dfs.core.windows.net/"
+		}
+	}
+}
