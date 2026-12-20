@@ -43,13 +43,13 @@
 				"typeProperties": {
 					"variableName": "start_time",
 					"value": {
-						"value": "@utcNow()",
+						"value": "@formatDateTime(utcNow(),'yyyy-MM-dd_hh:mm:ss')",
 						"type": "Expression"
 					}
 				}
 			},
 			{
-				"name": "Source to Landing",
+				"name": "Source to Landing Ingestion",
 				"type": "Copy",
 				"dependsOn": [
 					{
@@ -76,15 +76,49 @@
 				"typeProperties": {
 					"source": {
 						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "  Select * from public.@{activity('READ table details').output.firstRow.source_table_name}",
+							"type": "Expression"
+						},
 						"queryTimeout": "02:00:00",
 						"partitionOption": "None"
 					},
-					"enableStaging": false
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"typeConversion": true,
+						"typeConversionSettings": {
+							"allowDataTruncation": true,
+							"treatBooleanAsNumber": false
+						}
+					}
 				},
 				"inputs": [
 					{
 						"referenceName": "AzureSqlTable1",
 						"type": "DatasetReference"
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "DS_ADLS_Parquet",
+						"type": "DatasetReference",
+						"parameters": {
+							"container": "landing",
+							"folder": {
+								"value": "@concat(\n    activity('READ table details').output.firstRow.source_system,\n    '/',\n    activity('READ table details').output.firstRow.source_table_name,\n    '/',\n    variables('start_time')\n\n)",
+								"type": "Expression"
+							}
+						}
 					}
 				]
 			},
@@ -93,7 +127,7 @@
 				"type": "DatabricksNotebook",
 				"dependsOn": [
 					{
-						"activity": "Source to Landing",
+						"activity": "Source to Landing Ingestion",
 						"dependencyConditions": [
 							"Succeeded"
 						]
