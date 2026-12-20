@@ -51,6 +51,8 @@
 			{
 				"name": "Source to Landing Ingestion",
 				"type": "Copy",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "READ table details",
@@ -124,6 +126,8 @@
 			{
 				"name": "landing to Bronze",
 				"type": "DatabricksNotebook",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "Source to Landing Ingestion",
@@ -165,6 +169,8 @@
 			{
 				"name": "Bronze_to_Silver",
 				"type": "DatabricksNotebook",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "landing to Bronze",
